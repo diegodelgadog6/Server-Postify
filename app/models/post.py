@@ -14,6 +14,15 @@ class Post(SQLModel, table=True):
     created_at: datetime = Field(default_factory=datetime.utcnow)
 
     user: "User" = Relationship(back_populates="posts")
-    images: list['Image'] = Relationship(back_populates="post")
-    likes: list['Like'] = Relationship(back_populates="post") 
-    comments: list['Comment'] = Relationship(back_populates="post")
+    images: list['Image'] = Relationship(
+        back_populates="post",
+        sa_relationship_kwargs={"cascade": "all, delete-orphan"},
+    )
+    likes: list['Like'] = Relationship(
+        back_populates="post",
+        sa_relationship_kwargs={"cascade": "all, delete-orphan"},
+    )
+    comments: list['Comment'] = Relationship(
+        back_populates="post",
+        sa_relationship_kwargs={"cascade": "all, delete-orphan"},
+    )

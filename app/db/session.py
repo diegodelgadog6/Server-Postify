@@ -5,9 +5,16 @@ from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, Asyn
 
 load_dotenv()
 
-DATABASE_URL = os.getenv("DATABASE_URL")
+def _normalize_database_url(url: str) -> str:
+    if url.startswith("postgresql://"):
+        return url.replace("postgresql://", "postgresql+asyncpg://", 1)
+    if url.startswith("postgres://"):
+        return url.replace("postgres://", "postgresql+asyncpg://", 1)
+    return url
 
-engine = create_async_engine(DATABASE_URL, echo=True)
+DATABASE_URL = _normalize_database_url(os.getenv("DATABASE_URL", ""))
+
+engine = create_async_engine(DATABASE_URL, echo=os.getenv("SQL_ECHO", "false").lower() == "true")
 
 AsyncSesionLocal = async_sessionmaker(engine, expire_on_commit=False)
 

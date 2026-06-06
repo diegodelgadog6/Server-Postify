@@ -1,3 +1,4 @@
+import os
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from scalar_fastapi import get_scalar_api_reference
@@ -5,6 +6,13 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.routers import posts, users
 from app.db.__init__db import init_db
+
+def _cors_origins() -> list[str]:
+    origins = ["http://localhost:5173"]
+    extra = os.getenv("FRONTEND_URL", "")
+    if extra:
+        origins.extend(origin.strip() for origin in extra.split(",") if origin.strip())
+    return origins
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -15,7 +23,10 @@ app = FastAPI(lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=_cors_origins(),
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 app.include_router(users.router)

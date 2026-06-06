@@ -1,12 +1,11 @@
 from datetime import datetime
 import uuid
-from typing import TYPE_CHECKING, List
+from typing import List
 from sqlmodel import SQLModel
 
-if TYPE_CHECKING:
-    from app.schemas.like import LikeRead
-    from app.schemas.comment import CommentRead
-    from app.schemas.image import ImageRead
+from app.schemas.comment import CommentRead
+from app.schemas.image import ImageRead
+from app.schemas.like import LikeRead
 
 class PostCreate(SQLModel):
     description: str
@@ -27,16 +26,8 @@ class PostReadDetails(SQLModel):
     description: str
     created_at: datetime
     images: list[ImageRead] = []
-    likes: List['LikeRead'] = []
+    likes: List[LikeRead] = []
     comments: List[CommentRead] = []
 
 class PostUpdate(SQLModel):
     description: str | None = None
-
-from app.schemas.like import LikeRead
-from app.schemas.comment import CommentRead
-from app.schemas.image import ImageRead
-
-
-PostReadDetails.model_rebuild()
-PostRead.model_rebuild()
